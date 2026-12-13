@@ -1,0 +1,4 @@
+import crypto from "node:crypto";
+const key=()=>{const raw=process.env.TOKEN_ENCRYPTION_KEY||"";if(!/^[a-f0-9]{64}$/i.test(raw))throw new Error("TOKEN_ENCRYPTION_KEY must be 64 hex characters.");return Buffer.from(raw,"hex");};
+export function seal(value:unknown){const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv("aes-256-gcm",key(),iv),data=Buffer.concat([cipher.update(JSON.stringify(value),"utf8"),cipher.final()]);return [iv.toString("hex"),cipher.getAuthTag().toString("hex"),data.toString("hex")].join(".");}
+export function unseal<T>(value:string):T{const [iv,tag,data]=value.split("."),decipher=crypto.createDecipheriv("aes-256-gcm",key(),Buffer.from(iv,"hex"));decipher.setAuthTag(Buffer.from(tag,"hex"));return JSON.parse(Buffer.concat([decipher.update(Buffer.from(data,"hex")),decipher.final()]).toString("utf8")) as T;}
