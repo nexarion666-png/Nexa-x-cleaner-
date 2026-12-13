@@ -43,7 +43,7 @@ export async function GET(req:NextRequest){
     clear();
     return NextResponse.redirect(new URL("/",req.url));
   }catch(e){
-    const message=e instanceof Error?e.message:"Unexpected callback error.";
+    const detail=e&&typeof e==="object"&&"message" in e?String((e as {message:unknown}).message):String(e);\n    console.error("[Nexa X Cleaner] OAuth callback exception:",e);\n    const message=detail&&detail!=="[object Object]"?detail:"Unexpected callback error (non-standard error object).";
     return fail(message);
   }
 }
