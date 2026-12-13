@@ -1,0 +1,2 @@
+import type { Config } from "tailwindcss";
+export default { content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"], theme: { extend: { colors: { ink:"#090b10", panel:"#11151d", line:"#252b36", muted:"#8d97a8", accent:"#b7f36b" } } }, plugins: [] } satisfies Config;
