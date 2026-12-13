@@ -6,7 +6,7 @@ Private, single-account X post cleanup dashboard built with Next.js, TypeScript 
 1. Create a Supabase project and run `supabase/schema.sql` in SQL Editor.
 2. Copy `.env.example` to `.env.local`.
 3. Configure X OAuth 2.0 with Read and Write permissions and scopes `tweet.read tweet.write users.read offline.access`.
-4. Set all environment variables. Generate `TOKEN_ENCRYPTION_KEY` with `openssl rand -hex 32`.
+4. Set all environment variables, including `OWNER_X_USER_ID` (your numeric X user ID, so only your account can authenticate). Generate `TOKEN_ENCRYPTION_KEY` with `openssl rand -hex 32`.
 5. Run `npm install && npm run dev`.
 6. Register callback `https://YOUR-DOMAIN/api/x/callback` in the X Developer Portal.
 7. Deploy to Vercel and configure the same environment variables.
