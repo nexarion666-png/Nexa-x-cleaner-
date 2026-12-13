@@ -1,0 +1,7 @@
+import crypto from "node:crypto";
+export const scopes=["tweet.read","tweet.write","users.read","offline.access"];
+export function b64url(b:Buffer){return b.toString("base64").replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
+export function pkce(){const verifier=b64url(crypto.randomBytes(32));return {verifier,challenge:b64url(crypto.createHash("sha256").update(verifier).digest())};}
+export function randomState(){return b64url(crypto.randomBytes(32));}
+export async function xFetch(path:string,token:string,init:RequestInit={}){const res=await fetch(`https://api.x.com/2${path}`,{...init,headers:{Authorization:`Bearer ${token}`,...(init.headers||{})},cache:"no-store"}),body=await res.json().catch(()=>({}));if(!res.ok){const e=new Error(body?.detail||body?.title||`X API returned ${res.status}`) as Error&{status:number;retryAfter?:string};e.status=res.status;e.retryAfter=res.headers.get("retry-after")||undefined;throw e;}return body;}
+export async function refreshToken(refresh_token:string){const id=process.env.X_CLIENT_ID!,secret=process.env.X_CLIENT_SECRET,auth=secret?`Basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`:undefined,body=new URLSearchParams({grant_type:"refresh_token",refresh_token,client_id:id}),res=await fetch("https://api.x.com/2/oauth2/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded",...(auth?{Authorization:auth}:{})},body,cache:"no-store"}),data=await res.json();if(!res.ok)throw new Error(data.error_description||"Could not refresh X access token.");return data;}
